@@ -50,10 +50,10 @@ struct Meal: Codable {
     }
     
     init(){
-        self.rice = ["정보없음","정보없음"]
-        self.soup = "정보없음"
-        self.dishes = ["정보없음","정보없음","정보없음"]
-        self.kimchi = "정보없음"
-        self.plusCorner = ["정보없음"]
+        self.rice = [String]()
+        self.soup = String()
+        self.dishes = [String]()
+        self.kimchi = String()
+        self.plusCorner = [String]()
     }
 }

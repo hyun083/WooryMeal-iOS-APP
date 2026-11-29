@@ -22,6 +22,7 @@ class MenuViewModel: ObservableObject {
         didSet{ setPreferredMenu() }
     }
     let dateFormatter: DateFormatter
+    private var queryStartDate: String?
 
     init(){
         self.region = {
@@ -79,6 +80,23 @@ class MenuViewModel: ObservableObject {
         }
     }
     
+    func fetchMenus(from date: String) {
+        queryStartDate = date
+        TableManager.shared.fetchMenuData(for: region, from: date) { result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let menus):
+                    self.menus = menus
+                    for menu in menus {
+                        print(menu.date)
+                    }
+                case .failure(let error):
+                    self.errorMessage = error.localizedDescription
+                }
+            }
+        }
+    }
+
     func fetchMenus(on date: String) {
         TableManager.shared.fetchMenuData(for: region, on: date) { result in
             DispatchQueue.main.async {
@@ -94,13 +112,15 @@ class MenuViewModel: ObservableObject {
     
     func setSelectedRegion(){
         UserDefaults.standard.set(self.region.rawValue, forKey: "region")
-        fetchMenus()
+        guard let queryStartDate else { return }
+        fetchMenus(from: queryStartDate)
         print("region: \(self.region.rawValue) set.")
     }
     
     func setPreferredMenu(){
         UserDefaults.standard.set(self.preferredMenu, forKey: "userPreferred")
-        fetchMenus()
+        guard let queryStartDate else { return }
+        fetchMenus(from: queryStartDate)
         print("userPreferred updated",self.preferredMenu)
     }
 }

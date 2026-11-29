@@ -9,16 +9,16 @@ import Foundation
 
 extension Date {
     /// Gives week days include today
-    static var currentWeek: [Date] {
+    static var currentWeek: [Day] {
         let calender = Calendar.current
         guard let firstWeekDay = calender.dateInterval(of: .weekOfMonth, for: .now)?.start else {
             return []
         }
         
-        var week: [Date] = []
+        var week: [Day] = []
         for index in 0..<7{
             if let day = calender.date(byAdding: .day, value: index, to: firstWeekDay) {
-                week.append(day)
+                week.append(.init(date: day))
             }
         }
         
@@ -37,5 +37,10 @@ extension Date {
     func isSame(_ date:Date?) -> Bool {
         guard let date else { return false }
         return Calendar.current.isDate(self, inSameDayAs: date)
+    }
+    
+    struct Day: Identifiable {
+        var id: String = UUID().uuidString
+        var date: Date
     }
 }
